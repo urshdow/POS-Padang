@@ -3,6 +3,7 @@ from pages.auth.login import buat_halaman_login
 from pages.user.beranda_user import RESTORAN_AKTIF, buat_beranda_user
 from pages.user.keranjang_pembeli import tampilkan_keranjang
 from pages.penjual.beranda_penjual import buat_beranda_penjual
+from pages.user.pembayaran import tampilkan_pembayaran
 
 def main(page: ft.Page):
     page.title = "Padang"
@@ -13,8 +14,31 @@ def main(page: ft.Page):
     def keluar_akun(e):
         tampilkan_login()
 
-    def lanjut_checkout(keranjang: dict[str, int]):
-        print("Pesanan dipilih:", keranjang)
+    def selesai_pembayaran(data_pembayaran):
+        metode = data_pembayaran["metode"]
+
+        if metode == "Tunai":
+            pesan = (
+                "Pembayaran tunai berhasil dicatat! "
+                f"Kembalian: Rp "
+                f"{data_pembayaran['kembalian']:,}"
+            )
+        else:
+            pesan = (
+                "Pesanan QRIS dicatat. "
+                "Menunggu verifikasi pembayaran."
+            )
+
+        page.clean()
+
+        page.snack_bar = ft.SnackBar(
+            content=ft.Text(pesan),
+            bgcolor="#15803D" if metode == "Tunai" else "#D95D39"
+        )
+        page.snack_bar.open = True
+
+        # Kembali ke beranda dengan keranjang kosong
+        tampilkan_beranda_user(keranjang={})
 
     def tampilkan_beranda_user(keranjang=None):
         page.clean()
@@ -33,6 +57,17 @@ def main(page: ft.Page):
                 RESTORAN_AKTIF["menu"],
                 on_kembali=lambda: tampilkan_beranda_user(keranjang),
                 on_checkout=lanjut_checkout,
+            )
+        )
+
+    def lanjut_checkout(keranjang: dict[str, int]):
+        page.clean()
+        page.add(
+            tampilkan_pembayaran(
+                keranjang,
+                RESTORAN_AKTIF["menu"],
+                on_kembali=lambda: buka_keranjang(keranjang),
+                on_selesai=selesai_pembayaran,
             )
         )
 
@@ -79,4 +114,6 @@ def main(page: ft.Page):
     # Mulai dari halaman login
     tampilkan_login()
 
-ft.run(main, assets_dir="assets", view=ft.AppView.FLET_APP)
+
+if __name__ == "__main__":
+    ft.run(main, assets_dir="assets", view=ft.AppView.FLET_APP)
