@@ -274,10 +274,11 @@ def tampilkan_pembayaran(
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                         spacing=12,
                         controls=[
-                            ft.Icon(
-                                ft.Icons.QR_CODE_2,
-                                size=85,
-                                color=WARNA_PRIMARY
+                            ft.Image(
+                                src="qris.jpeg",
+                                width=360,
+                                height=360,
+                                fit=ft.BoxFit.CONTAIN
                             ),
                             ft.Text(
                                 "Pembayaran melalui QRIS",
