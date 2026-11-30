@@ -4,18 +4,33 @@ from pages.user.beranda_user import RESTORAN_AKTIF, buat_beranda_user
 from pages.user.keranjang_pembeli import tampilkan_keranjang
 from pages.penjual.beranda_penjual import buat_beranda_penjual
 from pages.user.pembayaran import tampilkan_pembayaran
+from pages.user.status_order import buat_halaman_status_order
 
 def main(page: ft.Page):
     page.title = "Padang"
     page.window.width = 400
     page.window.height = 800
     page.bgcolor = "#faf6f0"
+    daftar_pesanan = []
 
     def keluar_akun(e):
         tampilkan_login()
 
     def selesai_pembayaran(data_pembayaran):
         metode = data_pembayaran["metode"]
+
+        nomor_pesanan = len(daftar_pesanan) + 1
+        ringkasan_item = ", ".join(
+            f"{item['jumlah']}x {item['nama']}"
+            for item in data_pembayaran["items"]
+        )
+        daftar_pesanan.append({
+            "kode": f"ORD-{nomor_pesanan:04d}",
+            "status": "Masuk",
+            "restoran": RESTORAN_AKTIF["nama"],
+            "item": ringkasan_item,
+            "total": data_pembayaran["total"],
+        })
 
         if metode == "Tunai":
             pesan = (
@@ -37,8 +52,8 @@ def main(page: ft.Page):
         )
         page.snack_bar.open = True
 
-        # Kembali ke beranda dengan keranjang kosong
-        tampilkan_beranda_user(keranjang={})
+        # Tampilkan status pesanan yang baru saja dibayar.
+        buka_status_pesanan()
 
     def tampilkan_beranda_user(keranjang=None):
         page.clean()
@@ -46,6 +61,15 @@ def main(page: ft.Page):
             buat_beranda_user(
                 on_checkout=buka_keranjang,
                 keranjang_awal=keranjang,
+            )
+        )
+
+    def buka_status_pesanan(e=None):
+        page.clean()
+        page.add(
+            buat_halaman_status_order(
+                daftar_pesanan,
+                on_kembali=tampilkan_beranda_user,
             )
         )
 
@@ -79,6 +103,12 @@ def main(page: ft.Page):
                 title=ft.Text(f"Halo, {nama_user}", color="black"),
                 bgcolor="#faf6f0",
                 actions=[
+                    ft.IconButton(
+                        ft.Icons.RECEIPT_LONG_OUTLINED,
+                        icon_color="black",
+                        tooltip="Status Pesanan",
+                        on_click=buka_status_pesanan,
+                    ),
                     ft.IconButton(
                         ft.Icons.LOGOUT,
                         icon_color="black",
