@@ -23,6 +23,48 @@ DEFAULT_PENJUAL = {
     "role": "penjual",
 }
 
+DEFAULT_RESTORAN = {
+    "id": "R01",
+    "nama": "Warung Padang Sederhana",
+    "kategori": "Masakan Padang",
+    "rating": "4.8",
+    "latitude": -7.9797,
+    "longitude": 112.6304,
+}
+
+MENU_AWAL = [
+    {"id": "M01", "nama": "Rendang Daging", "kategori": "Daging", "harga": 22000, "gambar": "Menu/rendang.jpg"},
+    {"id": "M02", "nama": "Ayam Pop", "kategori": "Ayam", "harga": 20000, "gambar": "Menu/ayampop.jpg"},
+    {"id": "M03", "nama": "Dendeng Batokok", "kategori": "Daging", "harga": 21000, "gambar": "Menu/dendengbatokok.jpg"},
+    {"id": "M04", "nama": "Gulai Kepala Kakap", "kategori": "Ikan", "harga": 35000, "gambar": "Menu/gulaikepalakakap.jpg"},
+    {"id": "M05", "nama": "Telur Barendo", "kategori": "Telur", "harga": 10000, "gambar": "Menu/telurbarendo.jpg"},
+    {"id": "M06", "nama": "Gulai Tunjang", "kategori": "Daging", "harga": 25000, "gambar": "Menu/gulaitunjang.jpg"},
+    {"id": "M07", "nama": "Ayam Goreng Lengkuas", "kategori": "Ayam", "harga": 20000, "gambar": "Menu/ayamgoreng.jpg"},
+    {"id": "M08", "nama": "Ayam Gulai", "kategori": "Ayam", "harga": 22000, "gambar": "Menu/ayamgulai.jpg"},
+    {"id": "M09", "nama": "Ayam Bakar", "kategori": "Ayam", "harga": 22000, "gambar": "Menu/ayambakar.jpg"},
+    {"id": "M010", "nama": "Gulai Otak", "kategori": "Daging", "harga": 26000, "gambar": "Menu/gulaiotak.jpg"},
+    {"id": "M011", "nama": "Paru Goreng", "kategori": "Daging", "harga": 20000, "gambar": "Menu/parugoreng.jpeg"},
+    {"id": "M012", "nama": "Sate Padang", "kategori": "Daging", "harga": 25000, "gambar": "Menu/satepadang.jpg"},
+    {"id": "M013", "nama": "Udang Balado", "kategori": "Ikan", "harga": 30000, "gambar": "Menu/udangbalado.jpg"},
+    {"id": "M014", "nama": "Udang Goreng Tepung", "kategori": "Ikan", "harga": 28000, "gambar": "Menu/udanggoreng.jpg"},
+    {"id": "M015", "nama": "Cumi Goreng Tepung", "kategori": "Ikan", "harga": 30000, "gambar": "Menu/cumigoreng.jpg"},
+    {"id": "M016", "nama": "Cumi Gulai", "kategori": "Ikan", "harga": 32000, "gambar": "Menu/gulaicumi.jpg"},
+    {"id": "M017", "nama": "Ikan Bakar", "kategori": "Ikan", "harga": 35000, "gambar": "Menu/ikanbakar.jpg"},
+    {"id": "M018", "nama": "Telur Balado", "kategori": "Telur", "harga": 10000, "gambar": "Menu/telurbalado.jpg"},
+    {"id": "M019", "nama": "Telur Gulai", "kategori": "Telur", "harga": 13000, "gambar": "Menu/telurgulai.jpg"},
+    {"id": "M020", "nama": "Perkedel Kentang", "kategori": "Pelengkap", "harga": 8000, "gambar": "Menu/perkedel.jpg"},
+    {"id": "M021", "nama": "Daun Singkong Rebus & Gulai Nangka", "kategori": "Pelengkap", "harga": 12000, "gambar": "Menu/sayur.jpg"},
+    {"id": "M022", "nama": "Terong Balado", "kategori": "Pelengkap", "harga": 10000, "gambar": "Menu/terongbalado.jpg"},
+    {"id": "M023", "nama": "Jengkol Balado", "kategori": "Pelengkap", "harga": 12000, "gambar": "Menu/jengkolbalado.jpg"},
+    {"id": "M024", "nama": "Sambal Hijau & Sambal Merah", "kategori": "Pelengkap", "harga": 5000, "gambar": "Menu/sambal.jpg"},
+    {"id": "M025", "nama": "Es Teh Manis", "kategori": "Minuman", "harga": 8000, "gambar": "Menu/esteh.jpg"},
+    {"id": "M026", "nama": "Es Jeruk", "kategori": "Minuman", "harga": 10000, "gambar": "Menu/esjeruk.jpg"},
+    {"id": "M027", "nama": "Es Campur", "kategori": "Minuman", "harga": 15000, "gambar": "Menu/escampur.jpg"},
+    {"id": "M028", "nama": "Teh Panas", "kategori": "Minuman", "harga": 5000, "gambar": "Menu/tehpanas.jpg"},
+    {"id": "M029", "nama": "Jeruk Panas", "kategori": "Minuman", "harga": 8000, "gambar": "Menu/jerukpanas.jpg"},
+    {"id": "M030", "nama": "Kopi Hitam", "kategori": "Minuman", "harga": 10000, "gambar": "Menu/kopihitam.jpg"},
+]
+
 
 def connect():
     DATABASE_DIR.mkdir(parents=True, exist_ok=True)
@@ -98,6 +140,16 @@ def init_database(menu_seed=None):
                 role TEXT NOT NULL CHECK (role IN ('user', 'penjual')),
                 dibuat_pada TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE(identifier, role)
+            );
+
+            CREATE TABLE IF NOT EXISTS restaurants (
+                id TEXT PRIMARY KEY,
+                nama TEXT NOT NULL,
+                kategori TEXT NOT NULL,
+                rating TEXT NOT NULL DEFAULT '4.8',
+                latitude REAL NOT NULL DEFAULT 0.0,
+                longitude REAL NOT NULL DEFAULT 0.0,
+                aktif INTEGER NOT NULL DEFAULT 1
             );
 
             CREATE TABLE IF NOT EXISTS menus (
@@ -216,12 +268,32 @@ def init_database(menu_seed=None):
                     ),
                 )
 
-        if menu_seed:
+        db.execute(
+            """INSERT OR IGNORE INTO restaurants
+               (id, nama, kategori, rating, latitude, longitude, aktif)
+               VALUES (:id, :nama, :kategori, :rating, :latitude, :longitude, 1)""",
+            DEFAULT_RESTORAN,
+        )
+
+        seed_menu = MENU_AWAL if menu_seed is None else menu_seed
+        if seed_menu:
             db.executemany(
                 """INSERT OR IGNORE INTO menus (id, nama, kategori, harga, gambar)
                    VALUES (:id, :nama, :kategori, :harga, :gambar)""",
-                menu_seed,
+                seed_menu,
             )
+
+
+def ambil_restoran():
+    """Ambil data restoran aktif dari database SQLite."""
+    with _database() as db:
+        row = db.execute(
+            """SELECT id, nama, kategori, rating, latitude, longitude
+               FROM restaurants
+               WHERE aktif = 1
+               ORDER BY rowid LIMIT 1"""
+        ).fetchone()
+        return dict(row) if row else dict(DEFAULT_RESTORAN)
 
 
 def daftar_pembeli(nama, identifier, password, no_hp="", alamat=""):

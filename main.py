@@ -2,13 +2,14 @@ import flet as ft
 
 from pages.auth.login import buat_halaman_login
 from pages.penjual.beranda_penjual import buat_beranda_penjual
-from pages.user.beranda_user import RESTORAN_AKTIF, buat_beranda_user
+from pages.user.beranda_user import buat_beranda_user
 from pages.user.keranjang_pembeli import tampilkan_keranjang
 from pages.user.pembayaran import tampilkan_pembayaran
 from pages.user.status_order import buat_halaman_status_order
 from services.database import (
     ambil_menu,
     ambil_pesanan,
+    ambil_restoran,
     buat_pesanan,
     init_database,
 )
@@ -16,8 +17,7 @@ from services.export_excel import export_laporan_penjualan
 
 
 def main(page: ft.Page):
-    init_database(RESTORAN_AKTIF["menu"])
-    RESTORAN_AKTIF["menu"] = ambil_menu()
+    init_database()
 
     page.title = "Padang"
     page.window.width = 400
@@ -34,14 +34,14 @@ def main(page: ft.Page):
 
     def selesai_pembayaran(data_pembayaran):
         metode = data_pembayaran["metode"]
+        restoran = ambil_restoran()
         kode = buat_pesanan(
             sesi["user_id"],
             data_pembayaran,
-            RESTORAN_AKTIF["nama"],
+            restoran["nama"],
             sumber="pembeli",
             nama_pelanggan=sesi["nama"],
         )
-        RESTORAN_AKTIF["menu"] = ambil_menu()
 
         if metode == "Tunai":
             pesan = (
@@ -55,7 +55,6 @@ def main(page: ft.Page):
         buka_status_pesanan()
 
     def tampilkan_beranda_user(keranjang=None):
-        RESTORAN_AKTIF["menu"] = ambil_menu()
         page.clean()
         page.add(
             buat_beranda_user(
@@ -80,24 +79,22 @@ def main(page: ft.Page):
         )
 
     def buka_keranjang(keranjang: dict[str, int]):
-        RESTORAN_AKTIF["menu"] = ambil_menu()
         page.clean()
         page.add(
             tampilkan_keranjang(
                 keranjang,
-                RESTORAN_AKTIF["menu"],
+                ambil_menu(),
                 on_kembali=lambda: tampilkan_beranda_user(keranjang),
                 on_checkout=lanjut_checkout,
             )
         )
 
     def lanjut_checkout(keranjang: dict[str, int]):
-        RESTORAN_AKTIF["menu"] = ambil_menu()
         page.clean()
         page.add(
             tampilkan_pembayaran(
                 keranjang,
-                RESTORAN_AKTIF["menu"],
+                ambil_menu(),
                 on_kembali=lambda: buka_keranjang(keranjang),
                 on_selesai=selesai_pembayaran,
             )
