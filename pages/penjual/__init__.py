@@ -5,9 +5,9 @@ BG_MAIN = "#FAF6F0"
 BG_CARD = "#FFFFFF"
 BG_SECONDARY = "#EFE7DC"
 BORDER_COLOR = "#EADFD0"
-PRIMARY = "#D95D39"
-PRIMARY_HOVER = "#B84726"
-ACCENT_GOLD = "#D49B35"
+PRIMARY = "#800000"
+PRIMARY_HOVER = "#5C0000"
+ACCENT_GOLD = "#800000"
 ACCENT_GREEN = "#2E7D32"
 TEXT_PRIMARY = "#2D241E"
 TEXT_SECONDARY = "#786B61"
@@ -143,9 +143,9 @@ def buat_tag(teks, bg=BG_SECONDARY, warna=TEXT_SECONDARY):
 
 def warna_status_pesanan(status):
     if status == "Masuk":
-        return "#FEF3C7", "#B45309"
+        return "#F3E5E5", "#800000"
     if status == "Diproses":
-        return "#FFEDD5", PRIMARY
+        return "#F3E5E5", PRIMARY
     return "#DCFCE7", ACCENT_GREEN
 
 

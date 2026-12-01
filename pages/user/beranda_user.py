@@ -5,8 +5,8 @@ from services.database import ambil_menu, ambil_restoran
 WARNA_BG = "#f7f5f0"          # Latar belakang halaman (krem sangat terang)
 WARNA_CARD = "#ffffff"        # Permukaan kartu putih bersih
 WARNA_BORDER = "#e5e0d8"      # Garis tepi halus kartu
-WARNA_PRIMARY = "#d95d39"     # Aksen utama terakota/oranye bata
-WARNA_PRIMARY_SOFT = "#faece6"# Latar ikon/badge lembut
+WARNA_PRIMARY = "#800000"     # Aksen utama maroon
+WARNA_PRIMARY_SOFT = "#f3e5e5"# Latar ikon/badge lembut
 WARNA_TEXT_DARK = "#1c1917"   # Teks utama gelap
 WARNA_TEXT_MUTED = "#78716c"  # Teks sekunder abu-abu hangat
 

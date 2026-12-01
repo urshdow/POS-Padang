@@ -449,7 +449,7 @@ def buat_beranda_penjual(penjual_id=None, nama_toko="RM Padang Sinar Minang", on
                             spacing=6,
                             controls=[
                                 ft.Text("Pesanan Terbaru", size=14, weight=ft.FontWeight.BOLD, color=TEXT_PRIMARY),
-                                buat_tag(f"{jumlah_aktif} Aktif", "#FFEDD5", PRIMARY),
+                                buat_tag(f"{jumlah_aktif} Aktif", "#F3E5E5", PRIMARY),
                             ],
                         ),
                         ft.GestureDetector(

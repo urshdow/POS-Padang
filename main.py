@@ -51,7 +51,7 @@ def main(page: ft.Page):
         else:
             pesan = f"Pesanan {kode} (QRIS) dicatat. Menunggu verifikasi."
 
-        tampilkan_pesan(pesan, bgcolor="#15803D" if metode == "Tunai" else "#D95D39")
+        tampilkan_pesan(pesan, bgcolor="#15803D" if metode == "Tunai" else "#800000")
         buka_status_pesanan()
 
     def tampilkan_beranda_user(keranjang=None):

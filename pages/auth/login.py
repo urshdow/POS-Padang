@@ -6,7 +6,7 @@ from services.database import daftar_pembeli, login_pengguna
 WARNA_BG = "#FAF6F0"
 WARNA_CARD = "#FFFFFF"
 WARNA_BORDER = "#E5E0D8"
-WARNA_PRIMARY = "#D95D39"
+WARNA_PRIMARY = "#800000"
 WARNA_TEXT = "#2D241E"
 WARNA_MUTED = "#786B61"
 WARNA_ERROR = "#DC2626"

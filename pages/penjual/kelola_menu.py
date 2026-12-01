@@ -182,7 +182,7 @@ def buat_halaman_menu(on_back=None):
                                                 spacing=5,
                                                 controls=[
                                                     buat_tag(m["kategori"], BG_SECONDARY, TEXT_SECONDARY),
-                                                    buat_tag(m["id"], "#FEF3C7", "#B45309"),
+                                                    buat_tag(m["id"], "#F3E5E5", "#800000"),
                                                 ],
                                             ),
                                             ft.Text(m["nama"], size=14, weight=ft.FontWeight.BOLD, color=TEXT_PRIMARY),

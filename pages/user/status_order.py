@@ -66,8 +66,8 @@ def buat_halaman_status_order(daftar_pesanan, on_kembali=None, muat_ulang=None):
         for order in data_pesanan["items"]:
             status = order.get("status", "Masuk")
             tahap = STATUS_PESANAN.index(status) if status in STATUS_PESANAN else 0
-            warna_status = ["#B45309", WARNA_PRIMARY, "#2E7D32"][tahap]
-            latar_status = ["#FEF3C7", "#FAECE6", "#DCFCE7"][tahap]
+            warna_status = ["#800000", WARNA_PRIMARY, "#2E7D32"][tahap]
+            latar_status = ["#F3E5E5", "#F3E5E5", "#DCFCE7"][tahap]
             metode = order.get("metode", "Tunai")
             waktu = format_waktu(order.get("tanggal", ""))
 
