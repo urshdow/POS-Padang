@@ -89,23 +89,28 @@ class FullLayarContainer(ft.Container):
             pass
 
 
-def buat_header_halaman(judul, on_back=None):
+def buat_header_halaman(judul, on_back=None, aksi=None):
+    kiri = ft.Row(
+        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        spacing=4,
+        controls=[
+            ft.IconButton(
+                ft.Icons.ARROW_BACK,
+                icon_color=TEXT_PRIMARY,
+                tooltip="Kembali ke Beranda",
+                on_click=lambda _: on_back() if on_back else None,
+            ),
+            ft.Text(judul, size=16, weight=ft.FontWeight.BOLD, color=TEXT_PRIMARY),
+        ],
+    )
     return ft.Container(
         bgcolor=BG_CARD,
         border=ft.Border.only(bottom=ft.BorderSide(1, BORDER_COLOR)),
         padding=ft.Padding.symmetric(horizontal=6, vertical=6),
         content=ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=4,
-            controls=[
-                ft.IconButton(
-                    ft.Icons.ARROW_BACK,
-                    icon_color=TEXT_PRIMARY,
-                    tooltip="Kembali ke Beranda",
-                    on_click=lambda _: on_back() if on_back else None,
-                ),
-                ft.Text(judul, size=16, weight=ft.FontWeight.BOLD, color=TEXT_PRIMARY),
-            ],
+            controls=[kiri, aksi] if aksi is not None else [kiri],
         ),
     )
 

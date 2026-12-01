@@ -1,4 +1,5 @@
 import flet as ft
+from services.database import ambil_menu
 
 RESTORAN_AKTIF = {
     "id": "R01",
@@ -51,8 +52,17 @@ WARNA_TEXT_MUTED = "#78716c"  # Teks sekunder abu-abu hangat
 
 
 def buat_beranda_user(on_checkout=None, keranjang_awal=None):
+    daftar_menu = ambil_menu()
+    RESTORAN_AKTIF["menu"] = daftar_menu
+    menu_by_id = {str(m["id"]): m for m in daftar_menu}
+
     kategori_aktif = "Semua"
-    keranjang = keranjang_awal if keranjang_awal is not None else {}
+    keranjang = {}
+    if keranjang_awal:
+        for mid, qty in keranjang_awal.items():
+            m = menu_by_id.get(str(mid))
+            if m and m.get("stok", 0) > 0 and int(qty) > 0:
+                keranjang[str(mid)] = min(int(qty), int(m["stok"]))
 
     daftar_kartu_menu = ft.Column(spacing=10)
     baris_kategori = ft.Row(scroll=ft.ScrollMode.AUTO, spacing=8)
@@ -67,8 +77,8 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
     def hitung_ringkasan():
         total_item = sum(keranjang.values())
         subtotal = 0
-        for item in RESTORAN_AKTIF["menu"]:
-            jumlah = keranjang.get(item["id"], 0)
+        for item in daftar_menu:
+            jumlah = keranjang.get(str(item["id"]), 0)
             subtotal += item["harga"] * jumlah
 
         total_bayar = subtotal if total_item > 0 else 0
@@ -78,11 +88,16 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
         )
 
     def ubah_jumlah(menu_id, delta):
-        jumlah_baru = keranjang.get(menu_id, 0) + delta
+        menu = menu_by_id.get(str(menu_id))
+        stok = int(menu.get("stok", 0)) if menu else 0
+        jumlah_baru = keranjang.get(str(menu_id), 0) + delta
         if jumlah_baru <= 0:
-            keranjang.pop(menu_id, None)
+            keranjang.pop(str(menu_id), None)
         else:
-            keranjang[menu_id] = jumlah_baru
+            if jumlah_baru > stok:
+                jumlah_baru = stok
+            if jumlah_baru > 0:
+                keranjang[str(menu_id)] = jumlah_baru
         hitung_ringkasan()
         perbarui_daftar_menu(input_cari.value)
         daftar_kartu_menu.update()
@@ -92,7 +107,7 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
         daftar_kartu_menu.controls.clear()
         kata_kunci = kata_kunci.lower().strip()
 
-        for menu in RESTORAN_AKTIF["menu"]:
+        for menu in daftar_menu:
             cocok_kategori = (
                 kategori_aktif == "Semua" or menu["kategori"] == kategori_aktif
             )
@@ -102,14 +117,28 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
             )
 
             if cocok_kategori and cocok_nama:
-                menu_id = menu["id"]
+                menu_id = str(menu["id"])
                 jumlah = keranjang.get(menu_id, 0)
+                stok = int(menu.get("stok", 0))
+                habis = stok <= 0
+
+                thumbnail = (
+                    ft.Image(
+                        src=menu["gambar"],
+                        width=46,
+                        height=46,
+                        fit=ft.BoxFit.COVER,
+                    )
+                    if menu.get("gambar")
+                    else ft.Icon(ft.Icons.RESTAURANT_MENU, color=WARNA_PRIMARY, size=22)
+                )
 
                 kartu = ft.Container(
                     bgcolor=WARNA_CARD,
                     border=ft.Border.all(1, WARNA_BORDER),
                     border_radius=14,
                     padding=14,
+                    opacity=0.6 if habis else 1.0,
                     content=ft.Row(
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -125,27 +154,39 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
                                         bgcolor=WARNA_PRIMARY_SOFT,
                                         border_radius=12,
                                         alignment=ft.Alignment.CENTER,
-                                        content=ft.Image(
-                                            src=menu["gambar"],
-                                            width=46,
-                                            height=46,
-                                            fit=ft.BoxFit.COVER,
-                                        ),
+                                        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+                                        content=thumbnail,
                                     ),
                                     ft.Column(
                                         spacing=3,
                                         expand=True,
                                         controls=[
-                                            ft.Container(
-                                                bgcolor="#f3efe9",
-                                                padding=ft.Padding.symmetric(horizontal=8, vertical=2),
-                                                border_radius=6,
-                                                content=ft.Text(
-                                                    menu["kategori"],
-                                                    size=10,
-                                                    weight=ft.FontWeight.W_600,
-                                                    color=WARNA_TEXT_MUTED,
-                                                ),
+                                            ft.Row(
+                                                spacing=6,
+                                                controls=[
+                                                    ft.Container(
+                                                        bgcolor="#f3efe9",
+                                                        padding=ft.Padding.symmetric(horizontal=8, vertical=2),
+                                                        border_radius=6,
+                                                        content=ft.Text(
+                                                            menu["kategori"],
+                                                            size=10,
+                                                            weight=ft.FontWeight.W_600,
+                                                            color=WARNA_TEXT_MUTED,
+                                                        ),
+                                                    ),
+                                                    ft.Container(
+                                                        bgcolor="#FEE2E2" if habis else "#DCFCE7",
+                                                        padding=ft.Padding.symmetric(horizontal=7, vertical=2),
+                                                        border_radius=6,
+                                                        content=ft.Text(
+                                                            "Habis" if habis else f"Stok: {stok}",
+                                                            size=10,
+                                                            weight=ft.FontWeight.W_600,
+                                                            color="#DC2626" if habis else "#15803D",
+                                                        ),
+                                                    ),
+                                                ],
                                             ),
                                             ft.Text(
                                                 menu["nama"],
@@ -181,7 +222,8 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
                                     ),
                                     ft.IconButton(
                                         icon=ft.Icons.ADD_CIRCLE_OUTLINE,
-                                        icon_color=WARNA_PRIMARY,
+                                        icon_color=WARNA_TEXT_MUTED if (habis or jumlah >= stok) else WARNA_PRIMARY,
+                                        disabled=habis or jumlah >= stok,
                                         on_click=lambda e, mid=menu_id: ubah_jumlah(mid, 1),
                                     ),
                                 ],
@@ -272,8 +314,11 @@ def buat_beranda_user(on_checkout=None, keranjang_awal=None):
         ),
     )
 
-    # Filter kategori menu
+    # Filter kategori menu (ambil kategori standar + kategori tambahan dari SQLite)
     daftar_kategori = ["Semua", "Daging", "Ayam", "Ikan", "Telur", "Pelengkap", "Minuman"]
+    for m in daftar_menu:
+        if m["kategori"] and m["kategori"] not in daftar_kategori:
+            daftar_kategori.append(m["kategori"])
 
     def render_kategori():
         baris_kategori.controls = [

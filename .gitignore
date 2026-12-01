@@ -152,6 +152,8 @@ activemq-data/
 # Environments
 .env
 .envrc
+database/*.db
+database/*.db-*
 .venv
 env/
 venv/

@@ -102,6 +102,7 @@ def tampilkan_keranjang(
                 menu.get("image", menu.get("foto", ""))
             )
 
+            stok = int(menu.get("stok", 999))
             total_item = harga * jumlah
 
             subtotal += total_item
@@ -112,6 +113,7 @@ def tampilkan_keranjang(
                 "nama": nama,
                 "harga": harga,
                 "jumlah": jumlah,
+                "stok": stok,
                 "total": total_item,
                 "gambar": gambar
             })
@@ -120,12 +122,14 @@ def tampilkan_keranjang(
         def ubah_jumlah(menu_id, perubahan):
 
             jumlah_sekarang = int(keranjang.get(menu_id, 0))
+            menu_info = cari_menu(daftar_menu, menu_id)
+            stok_maks = int(menu_info.get("stok", 999)) if menu_info else 999
             jumlah_baru = jumlah_sekarang + perubahan
 
             if jumlah_baru <= 0:
                 keranjang.pop(menu_id, None)
             else:
-                keranjang[menu_id] = jumlah_baru
+                keranjang[menu_id] = min(jumlah_baru, stok_maks)
 
             render()
 
@@ -211,6 +215,7 @@ def tampilkan_keranjang(
 
                                         ft.IconButton(
                                             icon=ft.Icons.ADD,
+                                            disabled=item["jumlah"] >= item["stok"],
                                             on_click=lambda e, mid=item["id"]:
                                                 ubah_jumlah(mid, 1)
                                         )

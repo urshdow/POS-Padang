@@ -80,6 +80,7 @@ def tampilkan_pembayaran(
         jumlah_item += jumlah
 
         daftar_item.append({
+            "id": menu.get("id", menu_id),
             "nama": menu.get(
                 "nama",
                 menu.get("nama_menu", menu.get("name", "Menu"))
@@ -350,7 +351,12 @@ def tampilkan_pembayaran(
             data_pembayaran["status"] = "Menunggu verifikasi QRIS"
 
         if on_selesai:
-            on_selesai(data_pembayaran)
+            try:
+                on_selesai(data_pembayaran)
+            except ValueError as err:
+                pesan_error.value = str(err)
+                pesan_error.update()
+                return
 
     # ==============================
     # RENDER HALAMAN
